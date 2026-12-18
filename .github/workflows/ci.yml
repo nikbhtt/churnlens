@@ -1,0 +1,21 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: pip install -e ".[dev]"
+      - run: pytest -q
+      - name: Example run
+        run: |
+          python examples/make_data.py --out examples/data
+          churnlens train examples/data/customers_history.csv --id customer_id --value monthly_charges \
+            --score examples/data/customers_current.csv --sensitive gender --out out
+          head -5 out/retention_list.csv
